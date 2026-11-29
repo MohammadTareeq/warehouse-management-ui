@@ -1,0 +1,61 @@
+# Warehouse Management System design
+
+## Scope
+
+The application represents one warehouse with 24 storage cells, the transient transfer cell A1, and one shuttle. A load or unload takes effect immediately. The local console gives Admin, Auditor, and Technician users access to the workflows assigned to their roles.
+
+## Data and files
+
+| Data | How it is stored |
+| --- | --- |
+| Locations | The data migration creates the 25 valid codes. A1 identifies the transfer point. |
+| Active pallets | Each pallet belongs to one location through a unique relationship. The database rejects A1, duplicate active pallet numbers, and out-of-range quantities. An unload removes the active row. |
+| Stock movement history | Each committed load or unload adds a separate time-stamped event with its storage cell and pallet number. Events remain after the pallet leaves. |
+| Shuttle | A singleton row stores identifier, status, and battery percentage. The status is presented as information. Stock operations complete independently of that display. |
+| Users and roles | Django stores users, password hashes, sessions, and role-group memberships. A demo binding links each evaluation role to the account managed by the seed command. |
+
+`models.py` defines database rules. `serializers.py` validates requests and formats responses. `permissions.py` controls endpoint access. `views.py` connects those pieces to routes. `services.py` changes stock and calculates reporting data. `accounts.py` manages users and role assignment. The API repository holds the [setup instructions](../warehouse-management-api/README.md) and [API contract](../warehouse-management-api/API.md).
+
+## Access
+
+The browser signs in through Django. It receives an HttpOnly session cookie, and it sends a CSRF token for requests that modify data, including login. The API checks for exactly one warehouse role on each protected request. All roles may inspect the map, pallets, and shuttle. Technician and Admin may move stock. Auditor and Admin may view the dashboard. Admin alone may administer warehouse users.
+
+The Admin API can assign Auditor and Technician roles. Admin and privileged Django accounts are protected from role changes, password resets, and deactivation through that API. The explicitly configured seed command provisions and recovers the demo Admin. Deactivation clears usable credentials and password resets invalidate sessions through Django. Requests already authorised before a deactivation can finish. [Django session authentication](https://www.django-rest-framework.org/api-guide/authentication/#sessionauthentication)
+
+## Stock consistency
+
+Each stock change and its movement entry are saved in one database transaction. The stock service serializes writes within this small warehouse. In PostgreSQL, it locks the A1 location row during stock operations. In SQLite, Django starts an `IMMEDIATE` write transaction. One-to-one and unique constraints provide an additional safeguard. When two technicians select the same location, one can succeed and the other receives a conflict. Unload also checks the pallet ID to protect a replacement loaded by another session. [Django database notes](https://docs.djangoproject.com/en/5.2/ref/databases/)
+
+Serializing writes keeps the behaviour easy to explain and fits a 24-cell warehouse. SQLite waits briefly for a writer and reports a retryable conflict if it cannot acquire the lock. PostgreSQL is configured as an option and remains unverified against a live database.
+
+## Occupancy history
+
+Today is determined in UTC. The chart uses the seven completed UTC dates immediately preceding today, including days with no movement. Opening occupancy is the net sum of earlier loads and unloads. Each day's events change that count through the close of the day. Free cells equal 24 minus occupied cells. Current occupancy comes from active pallets and can differ from yesterday's closing total.
+
+On an unused warehouse, the seed command creates seven synthetic movements at noon UTC over those dates. The daily occupied counts are 1, 2, 3, 2, 3, 2, and 3, ending with the three seeded active pallets. Subsequent operations extend the ledger. Rerunning seed preserves the ledger and active stock, even after the seeded pallets have left. Counts assume stock writes go through the stock service. Direct database edits can break that relationship.
+
+## Frontend
+
+| Area | Responsibility |
+| --- | --- |
+| `main.tsx` and `app.tsx` | Start React with the theme, browser router, and authentication provider. Route guards check the current role before mounting a protected page. The operations pages load on demand. |
+| `layout/AppLayout.tsx` | Shares the navy navigation, account header, sign-out action, and focusable content area. Narrow viewports use a keyboard-accessible drawer. |
+| `api/` | Defines the shapes returned by Django and sends same-origin requests. It maps DRF field errors into form messages and gives stalled requests a timeout. |
+| `auth/` | Restores sessions from `/api/auth/me/`, retains the masked CSRF token in memory, and updates access when the session expires or the role changes. |
+| `hooks/` | `useResource` owns page data, loading, failure, refresh, and optional polling. `useAction` prevents double submission and exposes general and field-level errors. |
+| `components/` | Shares dialogs, input controls, feedback, occupancy cards, and warehouse visualization. Material UI supplies accessible form and dialog primitives. |
+| `pages/` | Each page owns its workflow and decides which API data and controls it needs. |
+
+Login checks the API connection and signs in through Django. The **Warehouse map** reads the API's 25 locations and occupancy in one request. The selected cell uses the nested pallet from the same snapshot, keeping the grid and detail consistent. Load lists free storage cells. Unload confirms the location and the pallet ID. Both operations ask for a new map immediately.
+
+The **Shuttle status** page displays the stored identifier, state, and battery level. The **Auditor dashboard** pairs live occupancy cards with a CSS stacked chart for completed UTC days and a current pallet table. **User management** lists warehouse users, exposes permitted account changes in dialogs, and shows administrator accounts as protected. Tables scroll within their own region on narrow screens.
+
+## Browser sessions and polling
+
+Django owns the login cookie. The browser sends it automatically on relative `/api/` requests. The React provider fetches the masked CSRF token before the first write and saves the rotated token returned by login. A CSRF-specific rejection triggers one fresh-token retry. Other rejected writes show the server error. The Vite proxy preserves the incoming Host header so Django can validate the browser's origin.
+
+The provider checks signed-in sessions every four seconds while the page is visible and rechecks on focus. A protected request that receives `403` probes the current user to distinguish session loss from a role restriction. Logout or confirmed session loss aborts session requests and unmounts protected data. The app keeps session and password values out of browser storage.
+
+The map schedules its next read two seconds after the previous read finishes. An immediate refresh cancels the prior read, so an older response cannot restore stale stock. Leaving the page cancels the request and timer. Hidden tabs pause polling and refresh when they become visible. A temporary network failure keeps the last successful map visible with a warning and a retry action.
+
+Local Django uses a fresh signing key per process unless an explicit key is supplied. A local restart may require a new sign-in. SQLite persists stock and accounts. HTTPS cookie mode requires an explicit key so a hosted worker can use a stable secret.

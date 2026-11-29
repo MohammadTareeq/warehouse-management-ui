@@ -1,0 +1,8 @@
+import WarehouseOutlined from '@mui/icons-material/WarehouseOutlined';
+
+export function Brand({ dark = false }: { dark?: boolean }) {
+  return <div className={'brand' + (dark ? ' brand-dark' : '')}>
+    <span className="brand-mark"><WarehouseOutlined aria-hidden="true" fontSize="small" /></span>
+    <span className="brand-name">Warehouse</span>
+  </div>;
+}

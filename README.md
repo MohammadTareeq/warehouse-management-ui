@@ -1,0 +1,54 @@
+# Warehouse Management UI
+
+Warehouse operations console built with React, TypeScript, Material UI, and Django REST Framework. It includes a shared floor map, pallet loading and unloading, shuttle status, an auditor dashboard, and administrator account management.
+
+See [DESIGN.md](DESIGN.md), [AI_USAGE.md](AI_USAGE.md), and the [API contract](../warehouse-management-api/API.md).
+
+## Local setup
+
+Use Node.js 22.12 or newer in the 22.x series and Python 3.14 for the API. The local run used Node.js 22.22.0, npm 10.9.4, and Python 3.14.10. Start the API first using the [API setup README](../warehouse-management-api/README.md), then install and start the UI from its repository root.
+
+The evaluator supplies six credential variables. Set the same values in the shell that runs Django's `seed_demo` and in the shell that runs Playwright. For manual runs, provide disposable local values.
+
+| Role | Demo username for hosting | Local username variable | Local password variable |
+| --- | --- | --- | --- |
+| Admin | `demo_admin` | `EVAL_ADMIN_USERNAME` | `EVAL_ADMIN_PASSWORD` |
+| Auditor | `demo_auditor` | `EVAL_AUDITOR_USERNAME` | `EVAL_AUDITOR_PASSWORD` |
+| Technician | `demo_technician` | `EVAL_TECHNICIAN_USERNAME` | `EVAL_TECHNICIAN_PASSWORD` |
+
+Run migrations and `python manage.py seed_demo` before starting the API. The command uses `SQLITE_PATH` when supplied and preserves existing warehouse stock on repeat runs.
+
+```sh
+npm install
+npm start
+```
+
+In Windows PowerShell, use `npm.cmd` if `npm` is blocked by the shell's script policy. Open the URL printed by Vite. The default is `http://127.0.0.1:5173/login`. Vite forwards the browser's `/api/` requests and preserves the Host header so Django can check the browser origin during CSRF validation. `.env.example` lists optional local Vite settings.
+
+| Environment variable | Purpose |
+| --- | --- |
+| `HOST` | UI server address. Defaults to `127.0.0.1`. |
+| `PORT` | UI server port. Defaults to `5173`. |
+| `API_BASE_URL` | Django origin for the Vite proxy. Falls back to `VITE_API_BASE_URL`, then `http://127.0.0.1:8000`. |
+| `UI_BASE_URL` | Browser test destination. Falls back to `BASE_URL`, then `http://127.0.0.1:5173`. |
+| `PLAYWRIGHT_JSON_OUTPUT_FILE` | Full Playwright JSON report path. Defaults to `playwright-report/results.json`. |
+
+## Build and test
+
+```sh
+npx playwright install chromium
+npm run build
+npm test
+```
+
+Start both servers before `npm test` and point the suite at an isolated evaluation database and the matching disposable demo accounts. The suite uses Chromium, reads demo credentials from the environment, and writes a full JSON report. It covers API connectivity and CSRF, login and logout, role restrictions, stock validation, cross-session updates, account management, narrow viewports, and polling. Fault tests delay or interrupt map requests to check recovery. Workflow tests use the real API. Successful stock scenarios unload their own pallets, and the account test leaves its uniquely named account deactivated.
+
+Phase 4 passed **21 backend tests** and **7 Chromium tests** with no failures or skips in the final runs. The production build passed. Two browser contexts measured **1,373 ms** for a load and **844 ms** for an unload to appear on the observing map, measured from the mutation response. Local screenshots and the full JSON report are in the ignored `playwright-report/` directory.
+
+## Deployment status
+
+The production host will need a same-origin `/api/` forwarder and an HTML fallback for frontend routes. Hosted HTTPS, PostgreSQL verification, and public repository and service links are Phase 6 work. The setup links in these documents currently refer to the sibling local repository.
+
+## Attribution
+
+The frontend uses React, React Router, Material UI and its icon package, and Playwright. OpenAI ImageGen generated the warehouse-aisle photo for this project. [React](https://react.dev/) · [React Router](https://reactrouter.com/) · [Material UI](https://mui.com/material-ui/) · [Playwright](https://playwright.dev/)

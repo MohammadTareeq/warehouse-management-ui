@@ -45,6 +45,8 @@ Start both servers before `npm test` and point the suite at an isolated evaluati
 
 Phase 5 recorded **22 passing backend tests** and **8 passing Chromium tests**, with zero failures or skips in the positive suites. The stricter TypeScript check and production build passed. A technician's load and unload appeared in a separate auditor browser context within five seconds. The rehearsal used newly generated environment credentials and an isolated SQLite database. Local evaluator evidence is in the ignored `playwright-report/phase-5/` directory.
 
+Phase 6D ran Django and React locally against an isolated Neon PostgreSQL branch. Django passed 25 tests. The first Chromium run passed five tests and timed out on three while waiting for multi-step workflows and pending responses. A temporary QA profile used one worker, a 90-second default test timeout, and a 15-second default assertion timeout. The explicit five-second synchronization assertions stayed in effect. The rerun passed all eight cases, with the observer seeing the load in **2.611 seconds** and unload in **1.036 seconds**. The checked-in Playwright configuration and evaluator command use their original defaults.
+
 ## Deployment status
 
 The production host will need a same-origin `/api/` forwarder and an HTML fallback for frontend routes. Hosted HTTPS, PostgreSQL verification, and public repository and service links are Phase 6 work. The setup links in these documents currently refer to the sibling local repository.

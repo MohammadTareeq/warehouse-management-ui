@@ -2,16 +2,19 @@
 
 Warehouse operations console built with React, TypeScript, Material UI, and Django REST Framework. It includes a shared floor map, pallet loading and unloading, shuttle status, an auditor dashboard, and administrator account management.
 
-See [DESIGN.md](DESIGN.md), [AI_USAGE.md](AI_USAGE.md), the [API contract](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/API.md), and the [API repository](https://github.com/MohammadTareeq/warehouse-management-api).
+See [DESIGN.md](DESIGN.md), [AI_USAGE.md](AI_USAGE.md), the [UI repository](https://github.com/MohammadTareeq/warehouse-management-ui), the [API repository](https://github.com/MohammadTareeq/warehouse-management-api), and the [API contract](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/API.md).
 
 ## Hosted setup
 
 The production build uses the same Render hostname for the browser UI and Django API. The backend build script pins a full UI commit and uses its npm lockfile. The API connects to durable Neon PostgreSQL storage. The browser uses relative `/api/` requests for Django sessions and CSRF. [Render deployment instructions](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/README.md#render-backend-deployment)
 
+- [Hosted warehouse application](https://warehouse-management-api-jfe2.onrender.com/)
 - [Browser login](https://warehouse-management-api-jfe2.onrender.com/login)
 - [Hosted API readiness](https://warehouse-management-api-jfe2.onrender.com/api/health/)
 
-Render Free sleeps after 15 idle minutes. The first request after it sleeps can take about a minute. The hosted demo will use `demo_admin`, `demo_auditor` and `demo_technician`. [Render Free instance limitations](https://render.com/docs/free)
+The API base is `https://warehouse-management-api-jfe2.onrender.com/api/`. The live release pins UI commit `9f8f709068986bc0c6443740999af8905727b7eb`. Later UI commits for this submission update documentation. The browser application, assets, dependency lockfile, and test code match the pinned commit.
+
+The hosted demo accounts are `demo_admin`, `demo_auditor` and `demo_technician`. Render Free sleeps after 15 idle minutes. The first request after it sleeps can take about a minute. [Render Free instance limitations](https://render.com/docs/free)
 
 ## Local setup
 
@@ -25,7 +28,14 @@ The evaluator supplies six credential variables. Set the same values in the shel
 | Auditor | `demo_auditor` | `EVAL_AUDITOR_USERNAME` | `EVAL_AUDITOR_PASSWORD` |
 | Technician | `demo_technician` | `EVAL_TECHNICIAN_USERNAME` | `EVAL_TECHNICIAN_PASSWORD` |
 
-Run migrations and `python manage.py seed_demo` before starting the API. The command uses `SQLITE_PATH` when supplied and preserves existing warehouse stock on repeat runs.
+Install the API requirements in a Python virtual environment and run these commands from the API repository root. The evaluator sets `SQLITE_PATH` and supplies the credentials before seeding. The seed command preserves existing warehouse stock on repeat runs.
+
+```sh
+python -m pip install -r requirements.txt
+python manage.py migrate --noinput
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8000 --noreload
+```
 
 ```sh
 npm install
@@ -38,7 +48,7 @@ In Windows PowerShell, use `npm.cmd` if `npm` is blocked by the shell's script p
 | --- | --- |
 | `HOST` | UI server address. Defaults to `127.0.0.1`. |
 | `PORT` | UI server port. Defaults to `5173`. |
-| `API_BASE_URL` | Django origin for the Vite proxy. Falls back to `VITE_API_BASE_URL`, then `http://127.0.0.1:8000`. |
+| `API_BASE_URL` | Django origin for the Vite proxy. Falls back to `VITE_API_BASE_URL`, then `http://127.0.0.1:8000`. The evaluator also supplies the Create React App alias `REACT_APP_API_BASE_URL`. This project reads the Vite alias. |
 | `UI_BASE_URL` | Browser test destination. Falls back to `BASE_URL`, then `http://127.0.0.1:5173`. |
 | `PLAYWRIGHT_JSON_OUTPUT_FILE` | Full Playwright JSON report path. Defaults to `playwright-report/results.json`. |
 
@@ -56,9 +66,11 @@ Phase 5 recorded **22 passing backend tests** and **8 passing Chromium tests**, 
 
 Phase 6D ran Django and React locally against an isolated Neon PostgreSQL branch. Django passed 25 tests. The first Chromium run passed five tests and timed out on three while waiting for multi-step workflows and pending responses. A temporary QA profile used one worker, a 90-second default test timeout, and a 15-second default assertion timeout. The explicit five-second synchronization assertions stayed in effect. The rerun passed all eight cases, with the observer seeing the load in **2.611 seconds** and unload in **1.036 seconds**. The checked-in Playwright configuration and evaluator command use their original defaults.
 
+Phase 6F checked the release code with **30 passing Django tests**, **8 passing Chromium tests** through Vite, and **8 passing Chromium tests** with Django serving the production build. TypeScript checking and the Vite production build passed.
+
 ## Deployment status
 
-The production host will need a same-origin `/api/` forwarder and an HTML fallback for frontend routes. Hosted HTTPS, PostgreSQL verification, and public repository and service links are Phase 6 work. The setup links in these documents currently refer to the sibling local repository.
+Hosted verification used separate Chromium contexts for all three demo roles. It checked login, role-specific navigation and API permissions, pallet and shuttle details, session restoration, logout, and CSRF rejection over HTTPS. Stock endpoint checks used deliberately incomplete requests to verify authorization and preserve the demonstration data. Neon PostgreSQL stores the accounts and warehouse records.
 
 ## Attribution
 

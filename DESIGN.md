@@ -14,7 +14,7 @@ The application represents one warehouse with 24 storage cells, the transient tr
 | Shuttle | A singleton row stores identifier, status, and battery percentage. The status is presented as information. Stock operations complete independently of that display. |
 | Users and roles | Django stores users, password hashes, sessions, and role-group memberships. A demo binding links each evaluation role to the account managed by the seed command. |
 
-`models.py` defines database rules. `serializers.py` validates requests and formats responses. `permissions.py` controls endpoint access. `views.py` connects those pieces to routes. `services.py` changes stock and calculates reporting data. `accounts.py` manages users and role assignment. The API repository holds the [setup instructions](../warehouse-management-api/README.md) and [API contract](../warehouse-management-api/API.md).
+`models.py` defines database rules. `serializers.py` validates requests and formats responses. `permissions.py` controls endpoint access. `views.py` connects those pieces to routes. `services.py` changes stock and calculates reporting data. `accounts.py` manages users and role assignment. The API repository holds the [setup instructions](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/README.md) and [API contract](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/API.md).
 
 ## Access
 
@@ -26,7 +26,7 @@ The Admin API can assign Auditor and Technician roles. Admin and privileged Djan
 
 Each stock change and its movement entry are saved in one database transaction. The stock service serializes writes within this small warehouse. In PostgreSQL, it locks the A1 location row during stock operations. In SQLite, Django starts an `IMMEDIATE` write transaction. One-to-one and unique constraints provide an additional safeguard. When two technicians select the same location, one can succeed and the other receives a conflict. Unload also checks the pallet ID to protect a replacement loaded by another session. [Django database notes](https://docs.djangoproject.com/en/5.2/ref/databases/)
 
-Serializing writes keeps the behaviour easy to explain and fits a 24-cell warehouse. SQLite waits briefly for a writer and reports a retryable conflict if it cannot acquire the lock. PostgreSQL is configured as an option and remains unverified against a live database.
+Serializing writes keeps the behaviour easy to explain and fits a 24-cell warehouse. SQLite waits briefly for a writer and reports a retryable conflict if it cannot acquire the lock. Neon PostgreSQL serves the hosted application over certificate-verified TLS. Concurrent stock writes were exercised in an isolated Neon QA database. Production uses a pooled connection for requests and a direct connection for migrations.
 
 ## Occupancy history
 

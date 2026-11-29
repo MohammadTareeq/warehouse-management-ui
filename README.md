@@ -2,11 +2,20 @@
 
 Warehouse operations console built with React, TypeScript, Material UI, and Django REST Framework. It includes a shared floor map, pallet loading and unloading, shuttle status, an auditor dashboard, and administrator account management.
 
-See [DESIGN.md](DESIGN.md), [AI_USAGE.md](AI_USAGE.md), and the [API contract](../warehouse-management-api/API.md).
+See [DESIGN.md](DESIGN.md), [AI_USAGE.md](AI_USAGE.md), the [API contract](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/API.md), and the [API repository](https://github.com/MohammadTareeq/warehouse-management-api).
+
+## Hosted setup
+
+The production build uses the same Render hostname for the browser UI and Django API. The backend build script pins a full UI commit and uses its npm lockfile. The API connects to durable Neon PostgreSQL storage. The browser uses relative `/api/` requests for Django sessions and CSRF. [Render deployment instructions](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/README.md#render-backend-deployment)
+
+- [Browser login](https://warehouse-management-api-jfe2.onrender.com/login)
+- [Hosted API readiness](https://warehouse-management-api-jfe2.onrender.com/api/health/)
+
+Render Free sleeps after 15 idle minutes. The first request after it sleeps can take about a minute. The hosted demo will use `demo_admin`, `demo_auditor` and `demo_technician`. [Render Free instance limitations](https://render.com/docs/free)
 
 ## Local setup
 
-Use Node.js 22.12 or newer in the 22.x series and Python 3.14 for the API. The local run used Node.js 22.22.0, npm 10.9.4, and Python 3.14.10. Start the API first using the [API setup README](../warehouse-management-api/README.md), then install and start the UI from its repository root.
+Use Node.js 22.12 or newer in the 22.x series and Python 3.14 for the API. The local run used Node.js 22.22.0, npm 10.9.4, and Python 3.14.10. Start the API first using the [API setup README](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/README.md), then install and start the UI from its repository root.
 
 The evaluator supplies six credential variables. Set the same values in the shell that runs Django's `seed_demo` and in the shell that runs Playwright. For manual runs, provide disposable local values.
 

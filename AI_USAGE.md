@@ -17,4 +17,4 @@ OpenAI Codex assisted with assignment analysis, environment checks, backend and 
 
 ## Remaining uncertainty
 
-Local verification uses Chromium and SQLite. Hosted HTTPS, proxy cookie forwarding, and PostgreSQL runtime behaviour remain to be checked in Phase 6.
+Evaluator verification uses Chromium and SQLite. Phase 6 also tested the Neon adapter and stock transactions in a separate PostgreSQL QA database. The public Render API was checked over HTTPS for database-backed readiness, protected-route rejection, HTTPS redirection and CSRF denial. Codex prepared the same-origin Render build to preserve relative API requests and existing session/CSRF behaviour. Successful hosted login with the final demo accounts requires their separate provisioning.

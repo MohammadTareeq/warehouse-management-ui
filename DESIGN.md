@@ -59,3 +59,7 @@ The provider checks signed-in sessions every four seconds while the page is visi
 The map schedules its next read two seconds after the previous read finishes. An immediate refresh cancels the prior read, so an older response cannot restore stale stock. Leaving the page cancels the request and timer. Hidden tabs pause polling and refresh when they become visible. A temporary network failure keeps the last successful map visible with a warning and a retry action.
 
 Local Django uses a fresh signing key per process unless an explicit key is supplied. A local restart may require a new sign-in. SQLite persists stock and accounts. HTTPS cookie mode requires an explicit key so a hosted worker can use a stable secret.
+
+## Hosted routing
+
+The Render Python build checks out a pinned commit from this public UI repository and runs the locked Vite build. Django serves the HTML and static files on the same HTTPS host as the API. Direct visits to known browser routes receive the same HTML and React's guards then check the session. Django handles API routes and unknown paths. The HTML expires immediately so it can reference the latest assets. Vite's fingerprinted JavaScript and CSS can be cached across visits. The two projects keep their separate source repositories and local startup commands. PostgreSQL persists hosted warehouse and account data across Render restarts.

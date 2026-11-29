@@ -66,11 +66,11 @@ Phase 5 recorded **22 passing backend tests** and **8 passing Chromium tests**, 
 
 Phase 6D ran Django and React locally against an isolated Neon PostgreSQL branch. Django passed 25 tests. The first Chromium run passed five tests and timed out on three while waiting for multi-step workflows and pending responses. A temporary QA profile used one worker, a 90-second default test timeout, and a 15-second default assertion timeout. The explicit five-second synchronization assertions stayed in effect. The rerun passed all eight cases, with the observer seeing the load in **2.611 seconds** and unload in **1.036 seconds**. The checked-in Playwright configuration and evaluator command use their original defaults.
 
-Phase 6F checked the release code with **30 passing Django tests**, **8 passing Chromium tests** through Vite, and **8 passing Chromium tests** with Django serving the production build. TypeScript checking and the Vite production build passed.
+The final evaluator rehearsal on the release code recorded **30 passing Django tests** and **8 passing Chromium tests** through Vite, with zero failures and skips in those suites. The Chromium fallback profile passed both connection tests. TypeScript checking and the Vite production build passed. An earlier Phase 6F run also passed all eight Chromium cases with Django serving the production bundle.
 
 ## Deployment status
 
-Hosted verification used separate Chromium contexts for all three demo roles. It checked login, role-specific navigation and API permissions, pallet and shuttle details, session restoration, logout, and CSRF rejection over HTTPS. Stock endpoint checks used deliberately incomplete requests to verify authorization and preserve the demonstration data. Neon PostgreSQL stores the accounts and warehouse records.
+Phase 6G checked all three hosted demo roles in separate Chromium contexts. It covered login, API permissions, role navigation, session restoration, logout and CSRF. Final hosted Admin checks exercised a temporary pallet load and unload and the full temporary user lifecycle. The original stock remained in Neon PostgreSQL. The separate submission report records final credential and availability checks.
 
 ## Attribution
 

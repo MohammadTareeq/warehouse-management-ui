@@ -43,7 +43,7 @@ npm test
 
 Start both servers before `npm test` and point the suite at an isolated evaluation database and the matching disposable demo accounts. The suite uses Chromium, reads demo credentials from the environment, and writes a full JSON report. It covers API connectivity and CSRF, login and logout, role restrictions, stock validation, cross-session updates, account management, narrow viewports, and polling. Fault tests delay or interrupt map requests to check recovery. Workflow tests use the real API. Successful stock scenarios unload their own pallets, and the account test leaves its uniquely named account deactivated.
 
-Phase 4 passed **21 backend tests** and **7 Chromium tests** with no failures or skips in the final runs. The production build passed. Two browser contexts measured **1,373 ms** for a load and **844 ms** for an unload to appear on the observing map, measured from the mutation response. Local screenshots and the full JSON report are in the ignored `playwright-report/` directory.
+Phase 5 recorded **22 passing backend tests** and **8 passing Chromium tests**, with zero failures or skips in the positive suites. The stricter TypeScript check and production build passed. A technician's load and unload appeared in a separate auditor browser context within five seconds. The rehearsal used newly generated environment credentials and an isolated SQLite database. Local evaluator evidence is in the ignored `playwright-report/phase-5/` directory.
 
 ## Deployment status
 

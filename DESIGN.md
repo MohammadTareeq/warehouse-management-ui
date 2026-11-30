@@ -2,7 +2,7 @@
 
 ## Scope
 
-The application represents one warehouse with 24 storage cells, the transient transfer cell A1, and one shuttle. A load or unload takes effect immediately. The local console gives Admin, Auditor, and Technician users access to the workflows assigned to their roles.
+The application represents one warehouse with 24 storage cells, the transient transfer cell A1, and one shuttle. A load or unload takes effect immediately. The console gives Admin, Auditor, and Technician users access to the workflows assigned to their roles.
 
 ## Data and files
 

@@ -1,0 +1,65 @@
+$ python manage.py test --noinput -v 2
+Found 30 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: rest_framework
+  Apply all migrations: auth, contenttypes, sessions, warehouse
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying sessions.0001_initial... OK
+  Applying warehouse.0001_initial... OK
+  Applying warehouse.0002_warehouse_grid_and_roles... OK
+System check identified no issues (0 silenced).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+test_admin_api_cannot_escalate_roles_or_disable_admin (warehouse.tests.test_api.WarehouseAPITests.test_admin_api_cannot_escalate_roles_or_disable_admin) ... ok
+test_all_storage_cells_can_fill_and_unload_recovers_capacity (warehouse.tests.test_api.WarehouseAPITests.test_all_storage_cells_can_fill_and_unload_recovers_capacity) ... ok
+test_authenticated_mutations_reject_missing_invalid_and_cross_origin_csrf (warehouse.tests.test_api.WarehouseAPITests.test_authenticated_mutations_reject_missing_invalid_and_cross_origin_csrf) ... ok
+test_database_enforces_location_uniqueness_transfer_and_quantity (warehouse.tests.test_api.WarehouseAPITests.test_database_enforces_location_uniqueness_transfer_and_quantity) ... ok
+test_history_counts_seven_completed_utc_days_and_carries_forward (warehouse.tests.test_api.WarehouseAPITests.test_history_counts_seven_completed_utc_days_and_carries_forward) ... ok
+test_invalid_login_and_accounts_without_a_single_role (warehouse.tests.test_api.WarehouseAPITests.test_invalid_login_and_accounts_without_a_single_role) ... ok
+test_load_and_unload_update_all_stock_reads (warehouse.tests.test_api.WarehouseAPITests.test_load_and_unload_update_all_stock_reads) ... ok
+test_login_requires_csrf_rotates_token_and_supports_current_user_and_logout (warehouse.tests.test_api.WarehouseAPITests.test_login_requires_csrf_rotates_token_and_supports_current_user_and_logout) ... ok
+test_role_matrix_for_reads_and_protected_mutations (warehouse.tests.test_api.WarehouseAPITests.test_role_matrix_for_reads_and_protected_mutations) ... ok
+test_stock_conflicts_and_stale_unload_preserve_replacement (warehouse.tests.test_api.WarehouseAPITests.test_stock_conflicts_and_stale_unload_preserve_replacement) ... ok
+test_stock_validation_rejects_bad_inputs (warehouse.tests.test_api.WarehouseAPITests.test_stock_validation_rejects_bad_inputs) ... ok
+test_user_management_role_password_reset_and_deactivation (warehouse.tests.test_api.WarehouseAPITests.test_user_management_role_password_reset_and_deactivation) ... ok
+test_seed_aligns_the_history_and_stock_and_does_not_restore_unloaded_pallets (warehouse.tests.test_seed.SeedDemoTests.test_seed_aligns_the_history_and_stock_and_does_not_restore_unloaded_pallets) ... ok
+test_seed_does_not_add_synthetic_history_to_an_existing_warehouse (warehouse.tests.test_seed.SeedDemoTests.test_seed_does_not_add_synthetic_history_to_an_existing_warehouse) ... ok
+test_seed_refuses_collision_and_rolls_back_all_changes (warehouse.tests.test_seed.SeedDemoTests.test_seed_refuses_collision_and_rolls_back_all_changes) ... ok
+test_seed_rejects_missing_credentials_without_writes (warehouse.tests.test_seed.SeedDemoTests.test_seed_rejects_missing_credentials_without_writes) ... ok
+test_seed_updates_only_the_tracked_account (warehouse.tests.test_seed.SeedDemoTests.test_seed_updates_only_the_tracked_account) ... ok
+test_invalid_database_url_is_rejected_without_echoing_value (warehouse.tests.test_database.DatabaseConfigurationTests.test_invalid_database_url_is_rejected_without_echoing_value) ... ok
+test_production_requires_postgresql_and_rejects_sqlite_override (warehouse.tests.test_database.DatabaseConfigurationTests.test_production_requires_postgresql_and_rejects_sqlite_override) ... ok
+test_production_uses_direct_connection_only_for_migrations (warehouse.tests.test_database.DatabaseConfigurationTests.test_production_uses_direct_connection_only_for_migrations) ... ok
+test_runner_refuses_demo_database_even_when_postgres_qa_flag_is_set (warehouse.tests.test_database.DatabaseConfigurationTests.test_runner_refuses_demo_database_even_when_postgres_qa_flag_is_set) ... ok
+test_sqlite_path_overrides_both_postgres_configurations (warehouse.tests.test_database.DatabaseConfigurationTests.test_sqlite_path_overrides_both_postgres_configurations) ... ok
+test_app_routes_use_the_uncached_html_and_report_release (warehouse.tests.test_frontend.ProductionFrontendTests.test_app_routes_use_the_uncached_html_and_report_release) ... ok
+test_assets_have_specific_types_and_cache_policy (warehouse.tests.test_frontend.ProductionFrontendTests.test_assets_have_specific_types_and_cache_policy) ... ok
+test_requests_for_other_paths_do_not_get_the_spa (warehouse.tests.test_frontend.ProductionFrontendTests.test_requests_for_other_paths_do_not_get_the_spa) ... ok
+test_separate_processes_share_the_stock_and_history_on_disk (warehouse.tests.test_stock.FilePersistenceTest.test_separate_processes_share_the_stock_and_history_on_disk) ... ok
+test_event_failure_rolls_back_the_stock_write (warehouse.tests.test_stock.StockTransactionTests.test_event_failure_rolls_back_the_stock_write) ... ok
+test_simultaneous_loads_for_the_same_cell_have_one_winner (warehouse.tests.test_stock.StockTransactionTests.test_simultaneous_loads_for_the_same_cell_have_one_winner) ... ok
+test_simultaneous_loads_for_the_same_number_have_one_winner (warehouse.tests.test_stock.StockTransactionTests.test_simultaneous_loads_for_the_same_number_have_one_winner) ... ok
+test_simultaneous_unloads_emit_only_one_unload_event (warehouse.tests.test_stock.StockTransactionTests.test_simultaneous_unloads_emit_only_one_unload_event) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 57.519s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

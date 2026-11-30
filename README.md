@@ -62,15 +62,15 @@ npm test
 
 Start both servers before `npm test` and point the suite at an isolated evaluation database and the matching disposable demo accounts. The suite uses Chromium, reads demo credentials from the environment, and writes a full JSON report. It covers API connectivity and CSRF, login and logout, role restrictions, stock validation, cross-session updates, account management, narrow viewports, and polling. Fault tests delay or interrupt map requests to check recovery. Workflow tests use the real API. Successful stock scenarios unload their own pallets, and the account test leaves its uniquely named account deactivated.
 
-Phase 5 recorded **22 passing backend tests** and **8 passing Chromium tests**, with zero failures or skips in the positive suites. The stricter TypeScript check and production build passed. A technician's load and unload appeared in a separate auditor browser context within five seconds. The rehearsal used newly generated environment credentials and an isolated SQLite database. Local evaluator evidence is in the ignored `playwright-report/phase-5/` directory.
+The final evaluator regression recorded **30 passing Django tests** and **8 passing Chromium tests**, with zero failures or skips. The Chromium report records zero flaky tests. The fallback URL profile also passed both connection tests. TypeScript checking and the Vite production build passed.
 
-Phase 6D ran Django and React locally against an isolated Neon PostgreSQL branch. Django passed 25 tests. The first Chromium run passed five tests and timed out on three while waiting for multi-step workflows and pending responses. A temporary QA profile used one worker, a 90-second default test timeout, and a 15-second default assertion timeout. The explicit five-second synchronization assertions stayed in effect. The rerun passed all eight cases, with the observer seeing the load in **2.611 seconds** and unload in **1.036 seconds**. The checked-in Playwright configuration and evaluator command use their original defaults.
-
-The final evaluator rehearsal on the release code recorded **30 passing Django tests** and **8 passing Chromium tests** through Vite, with zero failures and skips in those suites. The Chromium fallback profile passed both connection tests. TypeScript checking and the Vite production build passed. An earlier Phase 6F run also passed all eight Chromium cases with Django serving the production bundle.
+- [Verification instructions and tested revisions](docs/verification/README.md)
+- [Full Playwright JSON report](docs/verification/playwright-results.json)
+- [Django regression output](docs/verification/django-test-results.txt)
 
 ## Deployment status
 
-Phase 6G checked all three hosted demo roles in separate Chromium contexts. It covered login, API permissions, role navigation, session restoration, logout and CSRF. Final hosted Admin checks exercised a temporary pallet load and unload and the full temporary user lifecycle. The original stock remained in Neon PostgreSQL. The separate submission report records final credential and availability checks.
+All three hosted demo accounts signed in in independent Chromium sessions. Hosted verification covered role permissions, CSRF, session restoration, logout, user administration, and stock operations. Previously measured hosted Technician-to-Auditor synchronization was **1.936 seconds for load** and **1.438 seconds for unload**, within the five-second requirement. Those timings were measured with active sessions. Neon PostgreSQL persists the warehouse data across service restarts.
 
 ## Attribution
 

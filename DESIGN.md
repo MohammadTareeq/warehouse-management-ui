@@ -24,9 +24,11 @@ The Admin API can assign Auditor and Technician roles. Admin and privileged Djan
 
 ## Stock consistency
 
+Load requests require a pallet number, barcode, product name, destination, and whole-number quantity from 1 to 2,147,483,647. The API checks text and length limits and rejects unknown locations and A1. Unload requires both the storage location and the pallet ID. Validation errors identify the field to correct. On a stock conflict, the API returns HTTP 409 and the UI shows the error and refreshes the map.
+
 Each stock change and its movement entry are saved in one database transaction. The stock service serializes writes within this small warehouse. In PostgreSQL, it locks the A1 location row during stock operations. In SQLite, Django starts an `IMMEDIATE` write transaction. One-to-one and unique constraints provide an additional safeguard. When two technicians select the same location, one can succeed and the other receives a conflict. Unload also checks the pallet ID to protect a replacement loaded by another session. [Django database notes](https://docs.djangoproject.com/en/5.2/ref/databases/)
 
-Serializing writes keeps the behaviour easy to explain and fits a 24-cell warehouse. SQLite waits briefly for a writer and reports a retryable conflict if it cannot acquire the lock. Neon PostgreSQL serves the hosted application over certificate-verified TLS. Concurrent stock writes were exercised in an isolated Neon QA database. Production uses a pooled connection for requests and a direct connection for migrations.
+SQLite waits briefly for a writer and reports a retryable conflict if it cannot acquire the lock. Neon PostgreSQL serves the hosted application over certificate-verified TLS. Concurrent stock writes were exercised in an isolated Neon QA database. Production uses a pooled connection for requests and a direct connection for migrations.
 
 ## Occupancy history
 
@@ -63,3 +65,17 @@ Local Django uses a fresh signing key per process unless an explicit key is supp
 ## Hosted routing
 
 The Render Python build checks out a pinned commit from this public UI repository and runs the locked Vite build. Django serves the HTML and static files on the same HTTPS host as the API. Direct visits to known browser routes receive the same HTML and React's guards then check the session. Django handles API routes and unknown paths. The HTML expires immediately so it can reference the latest assets. Vite's fingerprinted JavaScript and CSS can be cached across visits. The two projects keep their separate source repositories and local startup commands. PostgreSQL persists hosted warehouse and account data across Render restarts.
+
+## Trade-offs
+
+- **Polling and WebSockets.** A two-second delay between map reads uses the existing HTTP API and avoids maintaining live connections. Both measured active-session updates met the five-second requirement. Polling still sends requests when stock is unchanged, and slow responses can delay updates. WebSockets would require persistent connections and reconnect handling. [Polling behaviour](#browser-sessions-and-polling) · [Hosted measurements](README.md#deployment-status)
+- **SQLite and PostgreSQL.** SQLite gives the evaluator an isolated database file with no server to provision. It allows one database writer at a time. PostgreSQL provides durable hosted storage and row-level locks so unrelated writes can proceed during stock operations. PostgreSQL adds setup for credentials, TLS and connections. [Database setup](https://github.com/MohammadTareeq/warehouse-management-api/blob/main/README.md#postgresql-configuration)
+- **Serialized stock writes.** The A1 row lock in PostgreSQL and the `IMMEDIATE` transaction in SQLite order stock updates before the service checks availability and pallet identity. Database constraints reject duplicate active stock, and stock and history commit together. Simultaneous writes to different cells still wait for one another. That cost is acceptable for the 24-cell storage area. [Stock safeguards](#stock-consistency)
+- **Django sessions.** A session identifier in an HttpOnly cookie lets Django check each signed-in request and invalidate access after password resets or account deactivation. This avoids a separate token-issuance and refresh system. It requires a shared session store, a stable signing key, HTTPS cookies, and CSRF checks on writes. [Access rules](#access) · [Session handling](#browser-sessions-and-polling)
+- **Same-origin hosting.** Serving React and Django from one HTTPS origin keeps cookie handling, relative API requests, and CSRF origin checks on the same host. One service serves both, and a runtime UI change requires updating the frontend pin and redeploying the service. [Hosted routing](#hosted-routing)
+- **Free hosting.** Render Free runs the application and Neon Free keeps its data outside Render's filesystem, with no hosting charges for the chosen plans. Idle services can take time to wake, and usage limits constrain capacity and availability. [Render Free limits](https://render.com/docs/free) · [Neon Free limits](https://neon.com/docs/introduction/plans#what-happens-if-i-exceed-my-free-plan-limits)
+- **Immediate stock changes.** A load or unload is one database transaction, matching the brief's immediate change in occupancy and transient use of A1. The application records the result at commit. Physical movement would need equipment status and recovery for partially completed moves.
+
+## Deferred work
+
+Optional extensions include physical shuttle integration, live telemetry, battery and charging simulation, and animated movement. WebSocket or event-driven updates, support for multiple warehouses and shuttles, richer historical reports, and expanded production monitoring would become useful as the system grows. The current assignment requires the single warehouse, stored shuttle readings, and seven-day chart described above.

@@ -14,7 +14,7 @@ The production build uses the same Render hostname for the browser UI and Django
 
 The API base is `https://warehouse-management-api-jfe2.onrender.com/api/`. The live release pins UI commit `9f8f709068986bc0c6443740999af8905727b7eb`. Later UI commits for this submission update documentation. The browser application, assets, dependency lockfile, and test code match the pinned commit.
 
-The hosted demo accounts are `demo_admin`, `demo_auditor` and `demo_technician`. Render Free sleeps after 15 idle minutes. The first request after it sleeps can take about a minute. [Render Free instance limitations](https://render.com/docs/free)
+The hosted demo accounts are `demo_admin`, `demo_auditor` and `demo_technician`.
 
 ## Local setup
 
@@ -71,6 +71,14 @@ The final evaluator regression recorded **30 passing Django tests** and **8 pass
 ## Deployment status
 
 All three hosted demo accounts signed in in independent Chromium sessions. Hosted verification covered role permissions, CSRF, session restoration, logout, user administration, and stock operations. Previously measured hosted Technician-to-Auditor synchronization was **1.936 seconds for load** and **1.438 seconds for unload**, within the five-second requirement. Those timings were measured with active sessions. Neon PostgreSQL persists the warehouse data across service restarts.
+
+## Known limitations
+
+- Render Free sleeps after 15 idle minutes. The first request after sleep can take about a minute. Render and Neon free-tier quotas and provider incidents can affect availability. [Render Free limits](https://render.com/docs/free) · [Neon Free limits](https://neon.com/docs/introduction/plans#what-happens-if-i-exceed-my-free-plan-limits)
+- The map polls while visible. Update times depend on the request duration and polling interval. Local evaluation uses SQLite with a database-wide write lock, and production uses PostgreSQL with a row lock for warehouse writes. [Engineering trade-offs](DESIGN.md#trade-offs)
+- The demo models one 5×5 warehouse and one shuttle. Each stock change is immediate. The shuttle view displays stored status and battery values. The chart starts with synthetic history, and its ledger grows as real application operations occur. [Optional future work](DESIGN.md#deferred-work)
+- The published Playwright run passed all eight tests. A later default rerun timed out on the account lifecycle case. A single-worker rerun with a longer general timeout passed all eight and kept the five-second synchronization assertion. [Verification details](docs/verification/README.md#environment-and-results)
+- One inactive synthetic QA account remains to preserve its role membership and a stored session reference.
 
 ## Attribution
 
